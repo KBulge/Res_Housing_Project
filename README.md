@@ -110,7 +110,11 @@ SQL execution is managed through the reusable `run_sql.py` module.
 - **Bronze and Silver:** SQL statements execute independently. The orchestration stops on processing errors to prevent subsequent production operations from proceeding after a failed staging or validation step.
 - **Gold:** MERGE and watermark update statements execute within a single transaction. The transaction commits only after all statements succeed. If a statement fails, Python attempts to roll back the transaction.
 
-Gold transaction handling is enabled through the `transactional` command-line argument. Transaction control is managed in Python rather than embedded in the SQL files.
+Gold transaction handling is enabled through a boolean `transactional` command-line argument. Transaction control is managed in Python rather than embedded in the SQL files. Setting argument to 'true' ensures that rollbacks are performed for atomicity purposes with the dim:fact table conversions in gold.
+
+```bash
+python -m src.snowflake.run_sql src/snowflake/load_gold.sql true
+```
 
 ## Repository Structure
 
@@ -135,12 +139,12 @@ Res_Housing_Project/
 
 The core data ingestion and transformation pipeline has been implemented and successfully executed in the local development environment against Parcl Labs and Snowflake.
 
-Local testing has verified data from **January 1, 2025, through September 1, 2026**, with the following record counts:
+Local testing has verified data from **January 1, 2025, through November 1st, 2026**, with the following record counts:
 
 | Dataset | Records per layer |
 |---|---:|
-| Housing stock | 105 |
-| Housing events | 420 |
+| Housing stock | 110 |
+| Housing events | 440 |
 
 The counts were verified across the corresponding Bronze, Silver, and Gold datasets.
 
@@ -153,13 +157,15 @@ The implementation includes:
 - Data validation and MERGE operations.
 - Transactional processing for Gold.
 - GitHub Actions orchestration, pending further end-to-end verification following the latest changes.
+- Sample metrics, leveraging Gold-tier data in Snowflake, generated using a Streamlit instance
 
 ## Future Goals
 
 The next phase will focus on developing the analytical capabilities of the project.
 
-- **Develop the Capital Exposure Score:** Design a reproducible metric for quantifying large-scale investor concentration in residential housing markets.
+- **Develop the Capital Exposure Score:** Design a reproducible metric in Streamlit for quantifying large-scale investor concentration in residential housing markets.
 - **Expand analytical queries:** Examine investor ownership trends, portfolio-size distributions, and changes in investor activity over time.
 - **Compare metropolitan markets:** Analyze differences in investor concentration and activity across selected U.S. housing markets.
-- **Develop interactive visualizations:** Build a Snowflake Streamlit application to present findings and allow users to explore the data.
+- **Develop interactive visualizations:** Present findings and allow users to explore the data in a Streamlit-powered dashboard
+- **Add Market Grain to Watermarking Logic:** Adjust current watermarking logic to extract latest data based on schema, table name, and parcl_id (market) to support additional markets to data sets
 - **Document analytical methodology:** Explain metric definitions, assumptions, limitations, and findings to make the analysis transparent and reproducible.
